@@ -1,66 +1,70 @@
-//Cy, Tyler, Rowan, Becker
-//COM 212 - Professor Parker
-//Final Project - Think Tank
-//Idea: one idea submitted by a student. A single Idea object is shared by the
-//student's IdeaQueue, the IdeaHeap, and the IdeaList, so removing it from one
-//structure does not remove it from the others.
+/*
+ * COM 212 Final Project - Cy, Becker, Tyler, Rowan
+ *
+ * An Idea is one thought a student turned in to the think tank.
+ * Each idea has a unique idea number (handed out by the system),
+ * the SSN of the student who submitted it, a short description,
+ * and a rating from 0 to 100 that our executive team gives it.
+ *
+ * The same Idea object is shared by several data structures at once
+ * (the student's queue, the idea heap, and the master idea list),
+ * so removing it from one of them never removes it from the others.
+ */
 
-import java.io.Serializable;
-
+import java.io.Serializable; // lets us save Idea objects to a file
 
 public class Idea implements Serializable {
-    private static final long serialVersionUID = 1L; //This is a unique identifier for the class, used during serialization to verify that the sender and receiver 
-    // of a serialized object have loaded classes for that object that are compatible with respect to serialization.
 
-    public static final int MAX_TEXT_LENGTH = 100; //longest idea description we allow
+    private static final long serialVersionUID = 1L; // version tag used by Java serialization
 
-    private String lastName;
-    private String studentEmail;
-    private int ideaNumber; //unique number assigned by the system (1, 2, 3, ...)
-    private int ssn;        //SSN of the student who submitted it
-    private String text;    //short description of the idea
-    private int rating;     //score from 0 to 100 given by the executive team
+    public static final int MAX_DESCRIPTION_LENGTH = 100; // longest description we accept (must be at least 20)
 
-    //Constructor: builds an idea with all of its information filled in.
-    public Idea(String lastName, String studentEmail,int ideaNumber, int ssn, String text, int rating) {
-        this.lastName = lastName;
-        this.studentEmail = studentEmail;
-        this.ideaNumber = ideaNumber;
-        this.ssn = ssn;
-        this.text = text;
-        this.rating = rating;
+    private int ideaNumber;     // unique number for this idea (1, 2, 3, ...)
+    private int submitterSSN;   // four digit SSN of the student who submitted it
+    private String description; // short text describing the idea
+    private int rating;         // score from 0 to 100 given by the executives
+
+    // Builds a new idea with all of its information filled in
+    public Idea(int ideaNumber, int submitterSSN, String description, int rating) {
+        this.ideaNumber = ideaNumber;     // store the idea number
+        this.submitterSSN = submitterSSN; // store who submitted it
+        this.description = description;   // store the idea text
+        this.rating = rating;             // store the score
     }
 
-    public String getLastName(){
-        return lastName;
-    }
-    
-    public String getStudentEmail(){
-        return studentEmail;
-    }
-
-    //Returns the idea's unique number.
+    // Returns the unique idea number
     public int getIdeaNumber() {
-        return ideaNumber;
+        return ideaNumber; // hand back the number
     }
 
-    //Returns the SSN of the student who submitted the idea.
-    public int getSsn() {
-        return ssn;
+    // Returns the SSN of the student who submitted this idea
+    public int getSubmitterSSN() {
+        return submitterSSN; // hand back the SSN
     }
 
-    //Returns the idea's text description.
-    public String getText() {
-        return text;
+    // Returns the text of the idea
+    public String getDescription() {
+        return description; // hand back the description
     }
 
-    //Returns the idea's rating (0-100).
+    // Returns the idea's rating (0 - 100)
     public int getRating() {
-        return rating;
+        return rating; // hand back the score
     }
 
-    //Returns a one-line summary of the idea for printing to the screen.
+    // Decides if this idea is "better" than another one.
+    // A higher rating wins; if the ratings tie, the older idea (smaller number) wins.
+    public boolean isBetterThan(Idea other) {
+        if (this.rating != other.rating) {          // ratings are different
+            return this.rating > other.rating;      // so the higher rating is better
+        }
+        return this.ideaNumber < other.ideaNumber;  // tie: the idea that came in first is better
+    }
+
+    // Gives a friendly one line summary of the idea for printing
+    @Override
     public String toString() {
-        return "Idea #" + ideaNumber + " | rating " + rating + " | SSN " + String.format("%04d", ssn) + " | " + text;
+        return String.format("#%-4d  SSN %04d  Rating %3d  \"%s\"", // line up the columns neatly
+                ideaNumber, submitterSSN, rating, description);      // fill in the values
     }
 }
